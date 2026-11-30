@@ -12,30 +12,6 @@ var CIDADES = [
 
 var CIDADE_PADRAO = "Jaú";
 
-// Cidades que têm página institucional própria ("Conheça [cidade]"), com o
-// nome do arquivo HTML correspondente. Só entram aqui cidades com mais de 5
-// vagas cadastradas. Cidades fora deste mapa não mostram o link "Saiba mais
-// sobre a cidade" no detalhe da vaga.
-var PAGINAS_CIDADE = {
-  "Jaú": "/cidades/jau.html",
-  "Bauru": "/cidades/bauru.html",
-  "Araraquara": "/cidades/araraquara.html",
-  "São Carlos": "/cidades/sao-carlos.html",
-  "Lençóis Paulista": "/cidades/lencois-paulista.html",
-  "Agudos": "/cidades/agudos.html",
-  "Barra Bonita": "/cidades/barra-bonita.html",
-  "Pederneiras": "/cidades/pederneiras.html",
-  "Macatuba": "/cidades/macatuba.html",
-  "Brotas": "/cidades/brotas.html",
-  "Ibitinga": "/cidades/ibitinga.html",
-  "Dois Córregos": "/cidades/dois-corregos.html",
-  "Bariri": "/cidades/bariri.html",
-  "Mineiros do Tietê": "/cidades/mineiros-do-tiete.html",
-  "Torrinha": "/cidades/torrinha.html",
-  "Piratininga": "/cidades/piratininga.html",
-  "Iacanga": "/cidades/iacanga.html"
-};
-
 function porExtenso(dataStr) {
   if (!dataStr) { return "Data não informada"; }
   var partes = dataStr.split("-");
@@ -72,13 +48,6 @@ function popularCidades() {
     if (CIDADES[i] === CIDADE_PADRAO) { opt.selected = true; }
     sel.appendChild(opt);
   }
-}
-
-function getJobById(id) {
-  for (var i = 0; i < JOBS_DATA.length; i++) {
-    if (JOBS_DATA[i].id === id) { return JOBS_DATA[i]; }
-  }
-  return null;
 }
 
 function filtrarVagas() {
@@ -123,77 +92,21 @@ function renderLista() {
     html += '<p class="empresa">' + escapeHtml(v.empresa || "Não informado") + '</p>';
     html += '<p class="meta">Publicado em ' + porExtenso(v.data_publicacao) + '</p>';
     html += '<p class="snippet">' + escapeHtml(snippet) + '</p>';
-    html += '<a class="btn" href="#vaga=' + v.id + '">Ver detalhes</a>';
+    var pasta = (v.data_publicacao || "").replace(/-/g, "");
+    html += '<a class="btn" href="/vagas/' + pasta + '/' + v.id + '.html">Ver detalhes</a>';
     html += '</div>';
   }
   container.innerHTML = html;
 }
 
-function renderDetalhe(id) {
-  var v = getJobById(id);
-  var container = document.getElementById("conteudoDetalhe");
-
-  if (!v) {
-    container.innerHTML = '<div class="vazio">Vaga não encontrada. Ela pode ter sido removida em uma atualização recente.</div>';
-    return;
-  }
-
-  var html = "";
-  html += '<div class="detalhe">';
-  html += '<span class="cidade-tag">' + escapeHtml(v.cidade) + '</span>';
-  html += '<h2>' + escapeHtml(v.titulo) + '</h2>';
-
-  html += '<div class="campo"><div class="rotulo">Empresa</div><div class="valor">' + escapeHtml(v.empresa || "Não informado") + '</div></div>';
-
-  var valorCidade = escapeHtml(v.cidade);
-  var paginaCidade = PAGINAS_CIDADE[v.cidade];
-  if (paginaCidade) {
-    valorCidade += ' <a href="' + paginaCidade + '" class="link-cidade">Saiba mais sobre a cidade</a>';
-  }
-  html += '<div class="campo"><div class="rotulo">Cidade</div><div class="valor">' + valorCidade + '</div></div>';
-  html += '<div class="campo"><div class="rotulo">Salário</div><div class="valor">' + escapeHtml(v.salario || "Não informado") + '</div></div>';
-  html += '<div class="campo"><div class="rotulo">Data de publicação</div><div class="valor">' + porExtenso(v.data_publicacao) + '</div></div>';
-  html += '<div class="campo"><div class="rotulo">Descrição completa</div><div class="valor">' + escapeHtml(v.descricao || "Sem descrição disponível.") + '</div></div>';
-
-  html += '<div class="campo"><div class="rotulo">Como se candidatar</div><div class="valor candidatura">' + escapeHtml(v.candidatura || "Não informado.") + '</div></div>';
-
-  html += '<div class="fonte">Fonte: ' + escapeHtml(v.fonte_nome || "Não informada");
-  if (v.fonte_url) {
-    html += ' — <a href="' + escapeHtml(v.fonte_url) + '" target="_blank" rel="noopener">ver anúncio original</a>';
-  }
-  html += '</div>';
-  html += '</div>';
-
-  container.innerHTML = html;
-}
-
-function mostrarView() {
-  var hash = window.location.hash || "";
-  var viewLista = document.getElementById("viewLista");
-  var viewDetalhe = document.getElementById("viewDetalhe");
-
-  if (hash.indexOf("#vaga=") === 0) {
-    var id = hash.substring(6);
-    renderDetalhe(id);
-    viewLista.style.display = "none";
-    viewDetalhe.style.display = "block";
-    window.scrollTo(0, 0);
-  } else {
-    viewLista.style.display = "block";
-    viewDetalhe.style.display = "none";
-  }
-}
-
 function init() {
   popularCidades();
   renderLista();
-  mostrarView();
 
   document.getElementById("filtroCidade").addEventListener("change", renderLista);
   document.getElementById("campoBusca").addEventListener("input", renderLista);
   document.getElementById("campoBusca").addEventListener("keyup", renderLista);
   document.getElementById("campoBusca").addEventListener("change", renderLista);
-  window.addEventListener("hashchange", mostrarView);
 
   document.getElementById("totalVagas").textContent = JOBS_DATA.length;
   document.getElementById("dataAtualizacao").textContent = DATA_ATUALIZACAO;
